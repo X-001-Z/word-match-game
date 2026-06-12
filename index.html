@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>易混词配对小游戏</title>
+    <style>
+        [data-theme="midnight"]{--primary:#6366f1;--primary-soft:#a5b4fc;--accent:#8b5cf6;--success:#10b981;--success-soft:#6ee7b7;--bg-start:#0f172a;--bg-mid:#1e1b4b;--bg-end:#1a0e3e;--glass:rgba(255,255,255,0.08);--glass-border:rgba(255,255,255,0.12);--text:#f1f5f9;--text-dim:#94a3b8;--orb1:#6366f1;--orb2:#8b5cf6;--orb3:#06b6d4;--orb4:#f59e0b;--word-text:#e0e7ff;--meaning-text:#d1fae5;--combo-from:rgba(245,158,11,0.2);--combo-to:rgba(239,68,68,0.2);--combo-color:#fbbf24;--title-grad:linear-gradient(135deg,#c7d2fe,#a78bfa,#6ee7b7);--resume-shadow:rgba(99,102,241,0.4);--pause-bg:rgba(15,10,40,0.5)}
+        [data-theme="aurora"]{--primary:#06b6d4;--primary-soft:#67e8f9;--accent:#3b82f6;--success:#22d3ee;--success-soft:#a5f3fc;--bg-start:#0c0a1a;--bg-mid:#0d1b2a;--bg-end:#051520;--glass:rgba(255,255,255,0.07);--glass-border:rgba(103,232,249,0.12);--text:#ecfeff;--text-dim:#7dd3fc;--orb1:#06b6d4;--orb2:#3b82f6;--orb3:#8b5cf6;--orb4:#22d3ee;--word-text:#cffafe;--meaning-text:#ccfbf1;--combo-from:rgba(34,211,238,0.2);--combo-to:rgba(6,182,212,0.2);--combo-color:#67e8f9;--title-grad:linear-gradient(135deg,#67e8f9,#3b82f6,#a78bfa);--resume-shadow:rgba(6,182,212,0.4);--pause-bg:rgba(10,15,30,0.5)}
+        [data-theme="sunset"]{--primary:#f97316;--primary-soft:#fdba74;--accent:#ef4444;--success:#eab308;--success-soft:#fde047;--bg-start:#1a0a00;--bg-mid:#2d1400;--bg-end:#1c0a04;--glass:rgba(255,255,255,0.08);--glass-border:rgba(253,186,116,0.15);--text:#fff7ed;--text-dim:#fdba74;--orb1:#f97316;--orb2:#ef4444;--orb3:#eab308;--orb4:#dc2626;--word-text:#ffedd5;--meaning-text:#fef9c3;--combo-from:rgba(249,115,22,0.2);--combo-to:rgba(239,68,68,0.2);--combo-color:#fdba74;--title-grad:linear-gradient(135deg,#fdba74,#ef4444,#fde047);--resume-shadow:rgba(249,115,22,0.4);--pause-bg:rgba(20,8,0,0.5)}
+        [data-theme="sakura"]{--primary:#ec4899;--primary-soft:#f9a8d4;--accent:#a855f7;--success:#f472b6;--success-soft:#fbcfe8;--bg-start:#1a0515;--bg-mid:#2d0a24;--bg-end:#1a0818;--glass:rgba(255,255,255,0.08);--glass-border:rgba(249,168,212,0.15);--text:#fdf2f8;--text-dim:#f9a8d4;--orb1:#ec4899;--orb2:#a855f7;--orb3:#f472b6;--orb4:#e879f9;--word-text:#fce7f3;--meaning-text:#f5d0fe;--combo-from:rgba(236,72,153,0.2);--combo-to:rgba(168,85,247,0.2);--combo-color:#f9a8d4;--title-grad:linear-gradient(135deg,#f9a8d4,#a855f7,#e879f9);--resume-shadow:rgba(236,72,153,0.4);--pause-bg:rgba(20,5,18,0.5)}
+        [data-theme="forest"]{--primary:#22c55e;--primary-soft:#86efac;--accent:#16a34a;--success:#84cc16;--success-soft:#bef264;--bg-start:#052e16;--bg-mid:#0a3d1f;--bg-end:#071f0e;--glass:rgba(255,255,255,0.07);--glass-border:rgba(134,239,172,0.12);--text:#f0fdf4;--text-dim:#86efac;--orb1:#22c55e;--orb2:#16a34a;--orb3:#84cc16;--orb4:#4ade80;--word-text:#dcfce7;--meaning-text:#ecfccb;--combo-from:rgba(34,197,94,0.2);--combo-to:rgba(132,204,22,0.2);--combo-color:#86efac;--title-grad:linear-gradient(135deg,#86efac,#16a34a,#bef264);--resume-shadow:rgba(34,197,94,0.4);--pause-bg:rgba(5,20,10,0.5)}
+        :root{--radius:16px;--radius-sm:10px}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter','SimSun','Songti SC',serif,system-ui,sans-serif;min-height:100vh;background:linear-gradient(135deg,var(--bg-start) 0%,var(--bg-mid) 50%,var(--bg-end) 100%);color:var(--text);overflow-x:hidden}
+        .bg-orbs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+        .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.15;animation:orbFloat 20s ease-in-out infinite alternate}
+        .orb-1{width:500px;height:500px;background:var(--orb1);top:-10%;left:-5%}
+        .orb-2{width:400px;height:400px;background:var(--orb2);top:50%;right:-10%;animation-delay:-7s}
+        .orb-3{width:350px;height:350px;background:var(--orb3);bottom:-5%;left:30%;animation-delay:-14s}
+        .orb-4{width:300px;height:300px;background:var(--orb4);top:20%;right:20%;opacity:0.08;animation-delay:-3s}
+        @keyframes orbFloat{0%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-40px) scale(1.05)}66%{transform:translate(-20px,30px) scale(0.95)}100%{transform:translate(10px,-10px) scale(1.02)}}
+        .app{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-direction:column;align-items:center}
+        .header{text-align:center;margin-bottom:28px;animation:fadeInDown 0.6s ease}
+        .header h1{font-size:2rem;font-weight:700;margin-bottom:6px;background:var(--title-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .header p{color:var(--text-dim);font-size:0.9rem}
+        .controls{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;justify-content:center;align-items:center}
+        .stat-pill,.ctrl-btn,.combo-pill{background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.15);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.3),0 2px 8px rgba(0,0,0,0.12);padding:8px 16px;border-radius:24px;font-weight:500;font-size:0.85rem;display:flex;align-items:center;gap:6px;transition:transform 0.15s ease}
+        .stat-pill .val{color:var(--primary-soft);font-weight:700;min-width:16px;text-align:center}
+        .combo-pill{background:linear-gradient(135deg,var(--combo-from),var(--combo-to));border-color:rgba(255,255,255,0.12);color:var(--combo-color);opacity:0;transform:scale(0.8);transition:opacity 0.25s,transform 0.25s}
+        .combo-pill.active{opacity:1;transform:scale(1)}
+        .ctrl-btn{cursor:pointer;color:var(--text)}
+        .ctrl-btn:hover{background:rgba(255,255,255,0.1);transform:translateY(-1px)}
+        .ctrl-btn:active{transform:scale(0.97)}
+        .ctrl-btn.primary-btn{background:linear-gradient(135deg,var(--primary),var(--accent));border:none;color:white}
+        .pause-overlay{display:none;position:fixed;inset:0;z-index:400;backdrop-filter:blur(24px);background:var(--pause-bg);align-items:center;justify-content:center;flex-direction:column;gap:24px;animation:fadeIn 0.3s}
+        .pause-overlay.show{display:flex}
+        .pause-icon{font-size:5rem;animation:pausePulse 2s ease-in-out infinite}
+        .pause-title{color:white;font-size:2rem;font-weight:700}
+        .pause-sub{color:rgba(255,255,255,0.5);font-size:0.9rem}
+        .resume-btn{margin-top:8px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border:none;padding:14px 44px;border-radius:28px;cursor:pointer;font-weight:700;font-size:1.05rem;box-shadow:0 4px 24px var(--resume-shadow);transition:transform 0.15s}
+        .resume-btn:hover{transform:translateY(-2px)}
+        @keyframes pausePulse{0%,100%{transform:scale(1);opacity:0.8}50%{transform:scale(1.08);opacity:1}}
+        .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;width:100%}
+        .card{aspect-ratio:1/0.72;cursor:pointer;opacity:0;transform:translateY(18px) scale(0.95);outline:none}
+        .card.visible{animation:cardIn 0.3s ease forwards}
+        .card:focus-visible .card-inner{outline:2px solid var(--primary-soft);outline-offset:3px}
+        .card:hover:not(.disabled) .card-inner{transform:translateY(-2px)}
+        .card:active:not(.disabled) .card-inner{transform:scale(0.97)}
+        .card.disabled{cursor:default;pointer-events:none}
+        .card.selected .card-inner{transform:translateY(-3px)}
+        .card.matched .card-inner{opacity:0;transform:scale(0.7);pointer-events:none}
+        .card.shake .card-inner{animation:shake 0.4s ease}
+        .card-inner{width:100%;height:100%;border-radius:var(--radius);box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.35),0 1px 2px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.16);transition:transform 0.15s,opacity 0.2s;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;position:relative;overflow:hidden;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+        .card.is-word .card-inner{background:rgba(120,130,255,0.08);border:0.5px solid rgba(255,255,255,0.18)}
+        .card.is-word .card-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:40%;background:linear-gradient(180deg,rgba(255,255,255,0.12),transparent);pointer-events:none}
+        .card.is-word.selected .card-inner{border-color:rgba(165,180,252,0.5);background:rgba(120,130,255,0.12);box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.4),0 0 0 1.5px rgba(165,180,252,0.4),0 4px 20px rgba(99,102,241,0.15)}
+        .card:not(.is-word) .card-inner{background:rgba(52,211,153,0.08);border:0.5px solid rgba(255,255,255,0.16)}
+        .card:not(.is-word) .card-inner::before{content:'';position:absolute;top:0;left:0;right:0;height:40%;background:linear-gradient(180deg,rgba(255,255,255,0.1),transparent);pointer-events:none}
+        .card:not(.is-word).selected .card-inner{border-color:rgba(110,231,183,0.45);background:rgba(52,211,153,0.12);box-shadow:inset 0 0.5px 0 rgba(255,255,255,0.4),0 0 0 1.5px rgba(110,231,183,0.35),0 4px 20px rgba(16,185,129,0.15)}
+        .card-text{font-size:0.85rem;font-weight:500;line-height:1.35;word-break:break-word;color:var(--text);position:relative;z-index:1}
+        .card.is-word .card-text{color:var(--word-text);font-weight:700;font-size:var(--word-font-size,1.05rem);font-family:'Times New Roman','SimSun','Songti SC',serif}
+        .card:not(.is-word) .card-text{color:var(--meaning-text);font-size:var(--meaning-font-size,0.85rem)}
+        .card.match-flash .card-inner{animation:matchPulse 0.5s ease}
+        @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+        @keyframes matchPulse{0%{transform:scale(1);box-shadow:0 0 20px rgba(16,185,129,0.5)}50%{transform:scale(1.08);box-shadow:0 0 40px rgba(16,185,129,0.6)}100%{transform:scale(0.7);opacity:0}}
+        @keyframes screenShake{0%,100%{transform:translate(0,0)}10%{transform:translate(-5px,-3px)}20%{transform:translate(5px,3px)}30%{transform:translate(-4px,4px)}40%{transform:translate(4px,-3px)}50%{transform:translate(-3px,2px)}60%{transform:translate(3px,-2px)}70%{transform:translate(-2px,1px)}80%{transform:translate(1px,-1px)}}
+        .app.shake{animation:screenShake 0.45s ease}
+        #fxCanvas{position:fixed;inset:0;z-index:999;pointer-events:none}
+        .toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+        .toast{padding:10px 24px;border-radius:14px;color:white;font-weight:500;font-size:0.85rem;opacity:0;transform:translateY(-12px) scale(0.9);transition:opacity 0.3s,transform 0.3s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.3);backdrop-filter:blur(10px)}
+        .toast.show{opacity:1;transform:translateY(0) scale(1)}
+        .toast-success{background:rgba(16,185,129,0.85)}
+        .toast-error{background:rgba(239,68,68,0.85)}
+        .toast-info{background:rgba(99,102,241,0.85)}
+        .toast-combo{background:linear-gradient(135deg,rgba(245,158,11,0.9),rgba(239,68,68,0.9))}
+        .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,10,40,0.6);backdrop-filter:blur(8px);align-items:center;justify-content:center;z-index:300;animation:fadeIn 0.2s}
+        .modal-overlay.show{display:flex}
+        .modal{background:linear-gradient(145deg,#1e1b4b,#1a1333);border:1px solid var(--glass-border);padding:30px 32px;border-radius:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.4);max-width:480px;width:92%;animation:modalIn 0.3s}
+        .modal h2{font-size:1.5rem;margin-bottom:14px;color:var(--text)}
+        .modal p{color:var(--text-dim);margin-bottom:12px;font-size:0.9rem;line-height:1.5}
+        .modal-stats{display:flex;justify-content:center;gap:24px;margin:18px 0}
+        .modal-stat{text-align:center}
+        .modal-stat .num{font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,var(--primary-soft),#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .modal-stat .label{font-size:0.75rem;color:var(--text-dim);margin-top:2px}
+        .modal textarea{width:100%;height:180px;padding:14px;border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:var(--glass);color:var(--text);resize:none;font-size:0.85rem;font-family:inherit;margin-bottom:16px;transition:border-color 0.2s;line-height:1.6}
+        .modal textarea:focus{outline:none;border-color:var(--primary-soft)}
+        .modal-buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+        .review-list{text-align:left;max-height:240px;overflow-y:auto;margin:12px 0;padding:0 4px}
+        .review-item{display:flex;align-items:baseline;gap:8px;padding:8px 12px;border-radius:var(--radius-sm);background:var(--glass);margin-bottom:6px;font-size:0.85rem}
+        .review-word{font-weight:700;color:var(--primary-soft);min-width:90px}
+        .review-meaning{color:var(--text-dim)}
+        @keyframes fadeInDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        @keyframes modalIn{from{opacity:0;transform:scale(0.9) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+        .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}
+        .theme-card{background:var(--glass);border:2px solid var(--glass-border);border-radius:14px;padding:10px;cursor:pointer;transition:transform 0.2s,border-color 0.2s,box-shadow 0.2s;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text);font-weight:600;font-size:0.85rem}
+        .theme-card:hover{border-color:var(--primary-soft);transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+        .theme-card.active{border-color:var(--primary-soft);box-shadow:0 0 0 1px var(--primary-soft),0 4px 16px rgba(0,0,0,0.2)}
+        .theme-preview{width:100%;aspect-ratio:16/10;border-radius:8px;position:relative;overflow:hidden}
+        .tp-orb{position:absolute;width:40px;height:40px;border-radius:50%;filter:blur(10px);opacity:0.6}
+        .tp-orb:first-child{top:15%;left:10%}
+        .tp-orb:last-child{bottom:15%;right:10%}
+        .slider-row{display:flex;align-items:center;gap:12px}
+        .slider-label{min-width:40px;font-size:0.85rem;font-weight:600;color:var(--text-dim)}
+        .slider-val{min-width:42px;font-size:0.8rem;font-weight:600;color:var(--primary-soft);text-align:right}
+        .font-slider{-webkit-appearance:none;appearance:none;flex:1;height:6px;background:linear-gradient(90deg,rgba(255,255,255,0.1),rgba(255,255,255,0.06));border-radius:3px;outline:none;cursor:pointer}
+        .font-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;background:linear-gradient(145deg,rgba(255,255,255,0.95),rgba(255,255,255,0.7));border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.3),inset 0 1px 2px rgba(255,255,255,0.8);cursor:pointer}
+        .font-slider::-webkit-slider-thumb:hover{transform:scale(1.15)}
+        @media (max-width:600px){.app{padding:16px 12px 32px}.header h1{font-size:1.5rem}.card-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}.stat-pill,.ctrl-btn{font-size:0.78rem;padding:6px 12px}}
+        @media (max-width:380px){.card-grid{grid-template-columns:repeat(3,1fr)}}
+        @media (max-width:420px){.theme-grid{grid-template-columns:repeat(2,1fr)}}
+    </style>
+</head>
+<body>
+    <div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div></div>
+    <div class="app">
+        <header class="header"><h1>易混词配对</h1><p>选中单词和释义，帮它们找到彼此</p></header>
+        <div class="controls">
+            <div class="stat-pill">⏱ <span class="val" id="timer">0</span>s</div>
+            <div class="stat-pill">✨ <span class="val" id="matchCount">0</span>/<span id="totalCount">0</span></div>
+            <div class="stat-pill">❌ <span class="val" id="errorCount">0</span></div>
+            <div class="combo-pill" id="comboBadge">🔥 x<span id="comboCount">0</span></div>
+            <button class="ctrl-btn" id="pauseBtn">⏸ 暂停</button>
+            <button class="ctrl-btn" id="themeBtn">🎨 主题</button>
+            <button class="ctrl-btn" id="customBtn">✏ 自定义</button>
+            <button class="ctrl-btn" id="resetBtn">🔄 重来</button>
+        </div>
+        <div class="card-grid" id="cardGrid"></div>
+    </div>
+    <div class="pause-overlay" id="pauseOverlay"><div class="pause-icon">⏸</div><div class="pause-title">已暂停</div><div class="pause-sub">计时已暂停</div><button class="resume-btn" id="resumeBtn">▶ 继续</button></div>
+    <div class="modal-overlay" id="themeOverlay">
+        <div class="modal">
+            <h2>🎨 选择主题</h2><p>点击切换，立即生效</p>
+            <div class="theme-grid">
+                <button class="theme-card" data-theme="midnight"><div class="theme-preview" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)"><div class="tp-orb" style="background:#6366f1"></div><div class="tp-orb" style="background:#8b5cf6"></div></div><span>🌙 午夜</span></button>
+                <button class="theme-card" data-theme="aurora"><div class="theme-preview" style="background:linear-gradient(135deg,#0c0a1a,#0d1b2a)"><div class="tp-orb" style="background:#06b6d4"></div><div class="tp-orb" style="background:#3b82f6"></div></div><span>✨ 极光</span></button>
+                <button class="theme-card" data-theme="sunset"><div class="theme-preview" style="background:linear-gradient(135deg,#1a0a00,#2d1400)"><div class="tp-orb" style="background:#f97316"></div><div class="tp-orb" style="background:#ef4444"></div></div><span>🌅 日落</span></button>
+                <button class="theme-card" data-theme="sakura"><div class="theme-preview" style="background:linear-gradient(135deg,#1a0515,#2d0a24)"><div class="tp-orb" style="background:#ec4899"></div><div class="tp-orb" style="background:#a855f7"></div></div><span>🌸 樱花</span></button>
+                <button class="theme-card" data-theme="forest"><div class="theme-preview" style="background:linear-gradient(135deg,#052e16,#0a3d1f)"><div class="tp-orb" style="background:#22c55e"></div><div class="tp-orb" style="background:#84cc16"></div></div><span>🌲 森林</span></button>
+            </div>
+            <div style="margin-top:18px"><button class="ctrl-btn" id="closeThemeBtn">关闭</button></div>
+            <div style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.1);padding-top:18px">
+                <p style="font-weight:600;margin-bottom:14px">🔤 字体大小</p>
+                <div class="slider-row"><span class="slider-label">单词</span><input type="range" class="font-slider" id="wordFontSlider" min="12" max="28" value="17"><span class="slider-val" id="wordFontVal">17px</span></div>
+                <div class="slider-row" style="margin-top:10px"><span class="slider-label">释义</span><input type="range" class="font-slider" id="meaningFontSlider" min="10" max="22" value="14"><span class="slider-val" id="meaningFontVal">14px</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="modal-overlay" id="finishOverlay">
+        <div class="modal">
+            <h2>🎉 通关啦！</h2>
+            <div class="modal-stats">
+                <div class="modal-stat"><div class="num" id="finalTime">0</div><div class="label">秒</div></div>
+                <div class="modal-stat"><div class="num" id="finalErrors">0</div><div class="label">次失误</div></div>
+                <div class="modal-stat"><div class="num" id="finalCombo">0</div><div class="label">最大连击</div></div>
+            </div>
+            <div id="reviewSection" style="display:none"><p style="font-weight:600;margin-bottom:4px">📝 错题回顾</p><div class="review-list" id="reviewList"></div></div>
+            <div class="modal-buttons"><button class="ctrl-btn primary-btn" id="playAgainBtn">再来一次</button><button class="ctrl-btn" id="shuffleBtn">打乱重来</button></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="customOverlay">
+        <div class="modal">
+            <h2>✏ 自定义单词</h2><p>每行一对，英文逗号分隔单词和释义<br>例如：compel,强迫；迫使他人做某事</p>
+            <textarea id="customInput" placeholder="compel,强迫；迫使他人做某事&#10;comply,遵从；顺从规则&#10;compete,与他人竞争"></textarea>
+            <div class="modal-buttons"><button class="ctrl-btn primary-btn" id="generateBtn">✓ 生成游戏</button><button class="ctrl-btn" id="defaultBtn">恢复默认</button><button class="ctrl-btn" id="closeCustomBtn">取消</button></div>
+        </div>
+    </div>
+    <canvas id="fxCanvas"></canvas>
+    <script>
+        const defaultWordPairs=[
+            {word:"compel",meaning:"强迫；迫使他人做某事"},
+            {word:"comply",meaning:"遵从；顺从规则（后接with）"},
+            {word:"compete",meaning:"与他人竞争；争夺目标"},
+            {word:"complete",meaning:"完成某事；完整的"},
+            {word:"complex",meaning:"结构复杂的；综合体"},
+            {word:"complicate",meaning:"使事情复杂化"},
+            {word:"comprise",meaning:"包含；由…组成"},
+            {word:"compromise",meaning:"妥协；双方各让一步"},
+            {word:"compulsory",meaning:"强制的、必修的"},
+            {word:"compensate",meaning:"补偿、赔偿损失"}
+        ];
+        let currentWordPairs=[...defaultWordPairs],selectedCards=[],matchedPairs=0,errorCount=0,combo=0,maxCombo=0,wrongPairs=new Set(),timerInterval,startTime,isProcessing=false,hasStarted=false,isPaused=false,pausedElapsed=0;
+        
+        // Canvas粒子系统
+        const fxCanvas=document.getElementById('fxCanvas'),ctx=fxCanvas.getContext('2d');
+        let fxParticles=[],fxAnimId=null;
+        function resizeFxCanvas(){fxCanvas.width=window.innerWidth;fxCanvas.height=window.innerHeight}
+        resizeFxCanvas();window.addEventListener('resize',resizeFxCanvas);
+        
+        function launchFx(x,y){
+            const fragC=['#818cf8','#a78bfa','#6ee7b7','#c4b5fd','#fbbf24','#e0e7ff','#34d399'];
+            for(let i=0;i<18;i++){const a=Math.random()*6.28,sp=200+Math.random()*400;fxParticles.push({type:'rect',x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-120,w:10+Math.random()*16,h:6+Math.random()*10,rot:Math.random()*6.28,rv:(Math.random()-0.5)*10,life:1,dec:0.8+Math.random()*0.4,color:fragC[Math.floor(Math.random()*fragC.length)],grav:600})}
+            const sparkC=['#FFD700','#FF6B6B','#FFA500','#FF69B4','#00FFFF','#818cf8','#FFF700'];
+            for(let i=0;i<26;i++){const a=Math.random()*6.28,sp=150+Math.random()*450;fxParticles.push({type:'spark',x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:1.5+Math.random()*4,life:1,dec:1.2+Math.random(),color:sparkC[Math.floor(Math.random()*sparkC.length)],grav:500,glow:true})}
+            for(let i=0;i<8;i++){const a=Math.random()*6.28;fxParticles.push({type:'star',x:x+Math.cos(a)*100,y:y+Math.sin(a)*100,vx:Math.cos(a)*70,vy:Math.sin(a)*70-80,life:1,dec:0.9,delay:i*0.025,rot:Math.random()*6.28,rv:(Math.random()-0.5)*6,scale:0.7+Math.random()*0.8})}
+            for(let i=0;i<12;i++){fxParticles.push({type:'dust',x:x+(Math.random()-0.5)*80,y:y+(Math.random()-0.5)*50,vx:(Math.random()-0.5)*100,vy:-50-Math.random()*120,r:1+Math.random()*3,life:1,dec:1.5+Math.random()*1.5,grav:200})}
+            fxParticles.push({type:'flash',x,y,life:1,dec:4});
+            if(!fxAnimId)fxAnimId=requestAnimationFrame(fxLoop);
+        }
+        function fxLoop(){
+            ctx.clearRect(0,0,fxCanvas.width,fxCanvas.height);let alive=false;
+            for(let i=fxParticles.length-1;i>=0;i--){
+                const p=fxParticles[i];if(p.delay>0){p.delay-=0.016;alive=true;continue}
+                p.x+=p.vx*0.016;p.y+=p.vy*0.016;if(p.grav)p.vy+=p.grav*0.016;p.life-=p.dec*0.016;
+                if(p.life<=0){fxParticles.splice(i,1);continue}alive=true;
+                ctx.save();ctx.globalAlpha=Math.max(0,p.life);
+                if(p.type==='rect'){ctx.translate(p.x,p.y);ctx.rotate(p.rot+(p.rv||0)*0.016);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
+                else if(p.type==='spark'){if(p.glow){ctx.shadowBlur=p.r*3;ctx.shadowColor=p.color}ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill()}
+                else if(p.type==='star'){drawStar(ctx,p.x,p.y,p.scale*7,p.scale*4,5,p.life>0.3?1:p.life/0.3)}
+                else if(p.type==='dust'){ctx.fillStyle='rgba(255,255,255,'+(p.life*0.5)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill()}
+                else if(p.type==='flash'){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,100*p.life);g.addColorStop(0,'rgba(255,255,255,'+(p.life*0.5)+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,100*p.life,0,6.28);ctx.fill()}
+                ctx.restore();
+            }
+            if(alive)fxAnimId=requestAnimationFrame(fxLoop);else fxAnimId=null;
+        }
+        function drawStar(c,cx,cy,oR,iR,pts,a){c.save();c.globalAlpha*=a;c.translate(cx,cy);c.beginPath();for(let i=0;i<pts*2;i++){const r=i%2===0?oR:iR,ang=(i*Math.PI)/pts-Math.PI/2;if(i===0)c.moveTo(r*Math.cos(ang),r*Math.sin(ang));else c.lineTo(r*Math.cos(ang),r*Math.sin(ang))}c.closePath();c.fillStyle='#FFD700';c.shadowBlur=6;c.shadowColor='#FFD700';c.fill();c.restore()}
+        
+        function createConfetti(){
+            const colors=['#818cf8','#a78bfa','#6ee7b7','#fbbf24','#f87171','#38bdf8','#c084fc','#fb923c'];
+            for(let i=0;i<60;i++){fxParticles.push({type:'rect',x:Math.random()*fxCanvas.width,y:-20,vx:(Math.random()-0.5)*60,vy:150+Math.random()*250,w:6+Math.random()*8,h:8+Math.random()*10,rot:Math.random()*6.28,rv:(Math.random()-0.5)*8,life:1,dec:0.35+Math.random()*0.2,color:colors[Math.floor(Math.random()*colors.length)],grav:120,delay:Math.random()*0.8})}
+            if(!fxAnimId)fxAnimId=requestAnimationFrame(fxLoop);
+        }
+        function explodeCard(cardEl){
+            const rect=cardEl.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+            const app=document.querySelector('.app');app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake');setTimeout(()=>app.classList.remove('shake'),300);
+            launchFx(cx,cy);
+        }
+        
+        function showToast(m,t='info'){
+            const c=document.getElementById('toastContainer'),e=document.createElement('div');e.className='toast toast-'+t;e.textContent=m;c.appendChild(e);
+            requestAnimationFrame(()=>e.classList.add('show'));setTimeout(()=>{e.classList.remove('show');setTimeout(()=>e.remove(),300)},2000);
+        }
+        function initGame(customPairs=null){
+            selectedCards=[];matchedPairs=0;errorCount=0;combo=0;maxCombo=0;wrongPairs=new Set();isProcessing=false;hasStarted=false;isPaused=false;pausedElapsed=0;clearInterval(timerInterval);startTime=null;
+            document.getElementById('timer').textContent='0';document.getElementById('matchCount').textContent='0';document.getElementById('errorCount').textContent='0';document.getElementById('comboBadge').classList.remove('active');
+            fxParticles=[];document.getElementById('finishOverlay').classList.remove('show');document.getElementById('pauseOverlay').classList.remove('show');
+            currentWordPairs=(customPairs&&customPairs.length>0)?customPairs:[...defaultWordPairs];document.getElementById('totalCount').textContent=currentWordPairs.length;
+            renderCards();showToast('已加载 '+currentWordPairs.length+' 对单词','success');
+        }
+        function shuffleArray(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}}
+        function renderCards(){
+            const grid=document.getElementById('cardGrid');grid.innerHTML='';const cards=[];
+            currentWordPairs.forEach((pair,idx)=>{cards.push({content:pair.word,pairId:idx,isWord:true});cards.push({content:pair.meaning,pairId:idx,isWord:false})});
+            shuffleArray(cards);
+            cards.forEach((card,i)=>{
+                const el=document.createElement('div');el.className='card'+(card.isWord?' is-word':'');
+                el.setAttribute('role','button');el.setAttribute('tabindex','0');
+                el.innerHTML='<div class="card-inner"><span class="card-text">'+card.content+'</span></div>';
+                const pairId=card.pairId,handleClick=()=>handleCardClick(el,pairId);
+                el.addEventListener('click',handleClick);
+                el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handleClick()}});
+                grid.appendChild(el);setTimeout(()=>el.classList.add('visible'),i*35);
+            });
+        }
+        function handleCardClick(cardEl,pairId){
+            if(isProcessing||isPaused)return;if(!cardEl||cardEl.classList.contains('disabled')||cardEl.classList.contains('matched'))return;
+            if(!hasStarted){hasStarted=true;startTime=Date.now();pausedElapsed=0;timerInterval=setInterval(updateTimer,200)}
+            if(cardEl.classList.contains('selected')){cardEl.classList.remove('selected');selectedCards=selectedCards.filter(c=>c.el!==cardEl);return}
+            cardEl.classList.add('selected');selectedCards.push({el:cardEl,pairId});
+            if(selectedCards.length===2){
+                isProcessing=true;const[a,b]=selectedCards;
+                if(a.pairId===b.pairId){
+                    combo++;if(combo>maxCombo)maxCombo=combo;updateCombo();
+                    setTimeout(()=>{
+                        a.el.classList.add('match-flash');b.el.classList.add('match-flash');
+                        explodeCard(a.el);explodeCard(b.el);
+                        setTimeout(()=>{a.el.classList.add('matched','disabled');b.el.classList.add('matched','disabled')},400);
+                        matchedPairs++;document.getElementById('matchCount').textContent=matchedPairs;selectedCards=[];isProcessing=false;
+                        if(matchedPairs===currentWordPairs.length)endGame();
+                    },250);
+                }else{
+                    combo=0;updateCombo();errorCount++;wrongPairs.add(a.pairId);wrongPairs.add(b.pairId);document.getElementById('errorCount').textContent=errorCount;
+                    setTimeout(()=>{
+                        a.el.classList.add('shake');b.el.classList.add('shake');showToast('不匹配，再试试','error');
+                        setTimeout(()=>{a.el.classList.remove('selected','shake');b.el.classList.remove('selected','shake');selectedCards=[];isProcessing=false},400);
+                    },300);
+                }
+            }
+        }
+        function updateCombo(){const b=document.getElementById('comboBadge');document.getElementById('comboCount').textContent=combo;if(combo>=2){b.classList.add('active');if(combo>=3)showToast('🔥 '+combo+' 连击！','combo')}else{b.classList.remove('active')}}
+        function updateTimer(){if(isPaused)return;const elapsed=pausedElapsed+(startTime?Math.floor((Date.now()-startTime)/1000):0);document.getElementById('timer').textContent=elapsed}
+        function togglePause(){
+            if(!hasStarted)return;const o=document.getElementById('pauseOverlay');
+            if(isPaused){isPaused=false;startTime=Date.now();o.classList.remove('show');showToast('继续！','info')}
+            else{isPaused=true;pausedElapsed+=startTime?Math.floor((Date.now()-startTime)/1000):0;startTime=null;o.classList.add('show')}
+        }
+        function endGame(){
+            clearInterval(timerInterval);
+            const elapsed=pausedElapsed+(startTime?Math.floor((Date.now()-startTime)/1000):0);
+            document.getElementById('finalTime').textContent=elapsed;
+            document.getElementById('finalErrors').textContent=errorCount;
+            document.getElementById('finalCombo').textContent=maxCombo;
+            const reviewSection=document.getElementById('reviewSection'),reviewList=document.getElementById('reviewList');reviewList.innerHTML='';
+            if(wrongPairs.size>0){
+                reviewSection.style.display='block';
+                wrongPairs.forEach(pairId=>{const pair=currentWordPairs[pairId];if(!pair)return;const item=document.createElement('div');item.className='review-item';item.innerHTML='<span class="review-word">'+pair.word+'</span><span class="review-meaning">'+pair.meaning+'</span>';reviewList.appendChild(item)});
+            }else{reviewSection.style.display='none'}
+            setTimeout(()=>{document.getElementById('finishOverlay').classList.add('show');createConfetti()},600);
+        }
+        function parseUserInput(input){
+            const lines=input.split('\n').map(l=>l.trim()).filter(Boolean),pairs=[],errors=[];
+            lines.forEach((line,i)=>{const parts=line.split(/[,，]/).map(p=>p.trim());if(parts.length>=2&&parts[0]&&parts[1]){pairs.push({word:parts[0],meaning:parts.slice(1).join(',')})}else{errors.push(i+1)}});
+            return{pairs,errors};
+        }
+        
+        document.getElementById('pauseBtn').addEventListener('click',togglePause);
+        document.getElementById('resumeBtn').addEventListener('click',togglePause);
+        document.getElementById('customBtn').addEventListener('click',()=>{document.getElementById('customInput').value='';document.getElementById('customOverlay').classList.add('show')});
+        document.getElementById('closeCustomBtn').addEventListener('click',()=>{document.getElementById('customOverlay').classList.remove('show')});
+        document.getElementById('generateBtn').addEventListener('click',()=>{
+            const input=document.getElementById('customInput').value;if(!input.trim()){showToast('请输入单词对','error');return}
+            const{pairs,errors}=parseUserInput(input);if(!pairs.length){showToast('没有有效单词对','error');return}
+            if(errors.length)showToast(errors.length+' 行格式有误已忽略','info');
+            document.getElementById('customOverlay').classList.remove('show');initGame(pairs);
+        });
+        document.getElementById('defaultBtn').addEventListener('click',()=>{document.getElementById('customOverlay').classList.remove('show');initGame(null)});
+        document.getElementById('resetBtn').addEventListener('click',()=>initGame(currentWordPairs));
+        document.getElementById('playAgainBtn').addEventListener('click',()=>{document.getElementById('finishOverlay').classList.remove('show');initGame(currentWordPairs)});
+        document.getElementById('shuffleBtn').addEventListener('click',()=>{document.getElementById('finishOverlay').classList.remove('show');initGame(currentWordPairs)});
+        document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')})});
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hasStarted&&!document.getElementById('finishOverlay').classList.contains('show'))togglePause()});
+        
+        const themeNames={midnight:'🌙 午夜',aurora:'✨ 极光',sunset:'🌅 日落',sakura:'🌸 樱花',forest:'🌲 森林'};
+        function applyTheme(theme){
+            document.documentElement.setAttribute('data-theme',theme);
+            localStorage.setItem('wordgame-theme',theme);
+            document.querySelectorAll('.theme-card').forEach(c=>{c.classList.toggle('active',c.dataset.theme===theme)});
+        }
+        applyTheme(localStorage.getItem('wordgame-theme')||'midnight');
+        document.getElementById('themeBtn').addEventListener('click',()=>{document.getElementById('themeOverlay').classList.add('show')});
+        document.getElementById('closeThemeBtn').addEventListener('click',()=>{document.getElementById('themeOverlay').classList.remove('show')});
+        document.getElementById('themeOverlay').addEventListener('click',e=>{if(e.target===document.getElementById('themeOverlay'))document.getElementById('themeOverlay').classList.remove('show')});
+        document.querySelectorAll('.theme-card').forEach(card=>{
+            card.addEventListener('click',()=>{const theme=card.dataset.theme;applyTheme(theme);showToast('已切换为 '+themeNames[theme],'info')});
+        });
+        
+        const wordFontSlider=document.getElementById('wordFontSlider'),meaningFontSlider=document.getElementById('meaningFontSlider'),wordFontVal=document.getElementById('wordFontVal'),meaningFontVal=document.getElementById('meaningFontVal');
+        function applyFontSizes(wordPx,meaningPx,save=true){
+            document.documentElement.style.setProperty('--word-font-size',wordPx+'px');
+            document.documentElement.style.setProperty('--meaning-font-size',meaningPx+'px');
+            wordFontSlider.value=wordPx;meaningFontSlider.value=meaningPx;wordFontVal.textContent=wordPx+'px';meaningFontVal.textContent=meaningPx+'px';
+            if(save){localStorage.setItem('wordgame-word-font',wordPx);localStorage.setItem('wordgame-meaning-font',meaningPx)}
+        }
+        const savedWordFont=localStorage.getItem('wordgame-word-font'),savedMeaningFont=localStorage.getItem('wordgame-meaning-font');
+        applyFontSizes(savedWordFont?parseInt(savedWordFont):17,savedMeaningFont?parseInt(savedMeaningFont):14,false);
+        wordFontSlider.addEventListener('input',()=>{applyFontSizes(parseInt(wordFontSlider.value),parseInt(meaningFontSlider.value))});
+        meaningFontSlider.addEventListener('input',()=>{applyFontSizes(parseInt(wordFontSlider.value),parseInt(meaningFontSlider.value))});
+        
+        initGame();
+    </script>
+</body>
+</html>
